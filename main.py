@@ -183,3 +183,4 @@ if len(errors_idx) > 0:
         plt.axis("off")
         plt.title(f"Real: {labels[y_true[i]]} | Previsto: {labels[y_pred[i]]}")
         plt.show()
+
