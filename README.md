@@ -1,119 +1,89 @@
 # Classificação Automática de Ecopontos — Processamento de Dados Audiovisuais
 
-Trabalho prático da unidade curricular: **Processamento de Dados Audiovisuais**
-Universidade da Beira Interior — 2025/26  
-Autor: Dinis Amado 
-Docente: João C. Neves  
+**Trabalho prático da unidade curricular:** Processamento de Dados Audiovisuais  
+**Universidade da Beira Interior — 2025/26**  
+**Autor:** Dinis Amado  
+**Docente:** João C. Neves
 
 ---
 
-## Descrição do Projeto
+## Objetivo
 
-O objetivo deste trabalho é desenvolver um sistema capaz de **classificar automaticamente imagens de contentores de lixo** (ecopontos) em **7 categorias distintas**:  
-> Indiferenciado, Papel, Plástico, Vidro, Orgânico, Pilhas e Óleo.
-
-O modelo final baseia-se numa **rede neuronal convolucional (CNN)** construída a partir da arquitetura **MobileNetV2** pré-treinada no *ImageNet*, adaptada para o domínio específico do problema.  
-O sistema aplica técnicas de **pré-processamento**, **data augmentation** e **balanceamento de classes** para melhorar a robustez e a generalização do classificador.
+Desenvolver um classificador de imagens de contentores de lixo (ecopontos) para várias categorias, tratando o problema de **dados desbalanceados** através de padding, data augmentation e criação de um dataset balanceado antes do treino. O pipeline neste repositório usa **PyTorch** e uma arquitetura pré-treinada **ResNet18** adaptada ao número de classes do dataset.
 
 ---
 
-## Estrutura do Projeto
+## O que este repositório realmente faz (resumo do `main.py`)
+
+- Lê imagens a partir de `dataset_waste_container/` (cada subpasta é uma classe).  
+- Aplica **padding** para tornar as imagens quadradas, dimensiona para 224×224 e grava num diretório balanceado (`dataset_balanceado/`).  
+- Se uma classe tiver menos que `target_images_per_class`, gera novas imagens usando *data augmentation* e as grava no dataset balanceado.  
+- Faz uma **divisão explícita** em `dataset_output/train/`, `dataset_output/val/` e `dataset_output/test/` (copiando ficheiros).  
+- Cria **DataLoaders** PyTorch para treino, validação e teste.  
+- Usa uma rede **ResNet18** pré-treinada (`torchvision.models.resnet18`) com a camada final substituída para o número de classes do dataset.  
+- Treina o modelo por `num_epochs` épocas, registando *loss* e *accuracy* de treino e validação.  
+- Gera gráficos de evolução de *loss* e *accuracy*.  
+- Avalia no conjunto de teste: imprime *accuracy* geral, relatório de classificação e mostra a matriz de confusão.  
+- Mostra 5 exemplos de imagens **corretamente** classificadas e 5 **incorretamente** classificadas (com labels e predições).
+
+---
+
+## Estrutura esperada dos dados
 
 ```
-TPP/
-│
-├── main.py                     # Script principal de treino e avaliação
-├── count.py                    # Script auxiliar para contagem de imagens por classe
-├── dataset_augmented/          # Dataset preparado (com subpastas por classe)
-├── modelo_ecopontos_final.h5   # Modelo treinado final
-├── README.md                   # Este ficheiro
-```
-
----
-
-## Metodologia
-
-### 1. **Análise do Problema**
-- Dataset desbalanceado e com imagens ruidosas ou incorretamente rotuladas.  
-- Edição manual de algumas imagens e adição de amostras nas classes minoritárias.
-
-### 2. **Pré-processamento**
-- Aplicação de *padding* para preservar proporções originais das imagens.  
-- Normalização dos valores de pixel (`rescale=1./255`).  
-- *Data augmentation* com rotações, zoom, variações de brilho e flips horizontais.  
-- Cálculo de *class weights* para compensar desbalanceamento.
-
-### 3. **Modelo**
-- **Base:** `MobileNetV2` pré-treinada no *ImageNet*.  
-- **Cabeça personalizada:**  
-  - `GlobalAveragePooling2D`  
-  - `Dense(128, ReLU, kernel_regularizer=L2)`  
-  - `Dropout(0.4)`  
-  - `Dense(num_classes, softmax)`  
-- Treino em **duas fases**:
-  1. Base congelada (*learning rate* `1e-4`);
-  2. *Fine-tuning* das últimas 80 camadas (*learning rate* `1e-5`).
-
-### 4. **Avaliação**
-- *Accuracy* e *loss* em treino e validação;
-- Relatório de classificação (*precision*, *recall*, *F1-score*);
-- Matriz de confusão com `seaborn`;
-- Visualização de previsões incorretas.
-
----
-
-## Resultados Esperados
-
-O modelo atinge uma boa generalização sobre o conjunto de validação, com tendência reduzida a *overfitting*, beneficiando do *fine-tuning* e do uso de *data augmentation*.  
-Classes visualmente semelhantes podem originar confusões pontuais, mas o desempenho global é satisfatório.
-
----
-
-## Como Executar
-
-### Instalar dependências
-```bash
-pip install tensorflow scikit-learn matplotlib seaborn
-```
-
-### Organizar o dataset
-Estrutura esperada:
-```
-dataset_augmented/
+dataset_waste_container/
  ├── container_battery/
- ├── container_biodegradable/
+ ├── container_biodegradable
  ├── container_blue/
  ├── container_default/
  ├── container_green/
  ├── container_oil/
- └── container_yellow/
+ ├── container_yellow/
+```
+Cada subpasta  contém imagens (`.jpg`).
+
+Os diretórios gerados automaticamente pelo script serão:
+```
+dataset_balanceado/        # imagens processadas e geradas (balanceadas)
+dataset_output/
+ ├── train/
+ ├── val/
+ └── test/
+```
+Cada uma com subpastas por classe.
+
+---
+
+## Dependências
+
+As bibliotecas principais usadas pelo script são:
+
+```bash
+pip install torch torchvision pillow scikit-learn matplotlib seaborn
 ```
 
-### Executar o treino
+## Como executar
+
+1. Ajusta os caminhos e parâmetros no topo do ficheiro `main.py` (variáveis `data_dir`, `balanced_dir`, `output_dir`, `target_images_per_class`, etc.).  
+2. Executa:
+
 ```bash
 python main.py
 ```
 
-O modelo final será guardado como:
-```
-modelo_ecopontos_final.h5
-```
+3. Durante a execução, o script imprimirá progressos do balanceamento e das épocas de treino, e no final mostrará gráficos e métricas no ecrã.
 
 ---
 
-## Possíveis Melhorias Futuras
-- Testar arquiteturas mais recentes (EfficientNet, Vision Transformer);  
-- Aumentar o dataset com recolha adicional de imagens reais;  
-- Aplicar técnicas de *transfer learning* com *fine-tuning* mais granular;  
-- Implementar uma interface web para demonstração interativa.
+## Sugestões rápidas (melhorias fáceis)
+
+- **Early stopping**: interromper treino quando `val_loss` não melhorar por N épocas.  
+- **Weight decay**: usar `optimizer = optim.Adam(model.parameters(), lr=learning_rate, weight_decay=1e-4)` para regularização.  
+- **Aumentar diversidade de augmentation**: considerar `RandomErasing` e `RandomAffine`.  
+- **Log e checkpoints**: usar `tensorboard` ou `wandb` para monitorização e guardar checkpoints.
 
 ---
 
-## Licença
-Este projeto foi desenvolvido no âmbito académico da **Universidade da Beira Interior**.  
-Uso livre para fins educativos, com devida atribuição ao autor.
-
----
-
-**© 2025 — Dinis Amado**  
+**© 2025 — Dinis Amado**
 Processamento de Dados Audiovisuais · Universidade da Beira Interior
+
