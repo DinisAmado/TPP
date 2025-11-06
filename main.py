@@ -7,11 +7,9 @@ import tensorflow as tf
 import numpy as np
 import matplotlib.pyplot as plt
 import seaborn as sns
-import os
 
-# =====================================================
 # Função para aplicar padding mantendo proporção
-# =====================================================
+
 def pad_image(img):
     desired_size = 256
     old_height, old_width = tf.shape(img)[0], tf.shape(img)[1]
@@ -37,15 +35,13 @@ def pad_image(img):
 
     return img
 
-# =====================================================
 # Configurações principais
-# =====================================================
+
 IMG_SIZE = (256, 256)
 BATCH_SIZE = 32
 
-# =====================================================
 # Geradores com data augmentation + padding
-# =====================================================
+
 train_datagen = ImageDataGenerator(
     rescale=1./255,
     preprocessing_function=pad_image,
@@ -75,9 +71,7 @@ val_gen = train_datagen.flow_from_directory(
     subset="validation"
 )
 
-# =====================================================
 # Mostra algumas imagens depois do padding e augmentation
-# =====================================================
 x_batch, y_batch = next(train_gen)
 
 plt.figure(figsize=(12, 8))
@@ -91,17 +85,15 @@ plt.suptitle("Pré-visualização das imagens após padding e augmentation", fon
 plt.show()
 
 
-# =====================================================
 # Calcular class weights
-# =====================================================
+
 classes = np.unique(train_gen.classes)
 class_weights = compute_class_weight(class_weight='balanced', classes=classes, y=train_gen.classes)
 class_weights = dict(enumerate(class_weights))
 print("Class Weights:", class_weights)
 
-# =====================================================
 # Modelo base (MobileNetV2)
-# =====================================================
+
 base_model = MobileNetV2(input_shape=IMG_SIZE + (3,), include_top=False, weights="imagenet")
 base_model.trainable = False  # congela base
 
@@ -119,9 +111,8 @@ model.compile(optimizer=optimizers.Adam(learning_rate=1e-4),
               loss="categorical_crossentropy",
               metrics=["accuracy"])
 
-# =====================================================
 # Treino inicial
-# =====================================================
+
 history = model.fit(
     train_gen,
     validation_data=val_gen,
@@ -129,9 +120,8 @@ history = model.fit(
     class_weight=class_weights
 )
 
-# =====================================================
 # Fine-tuning (descongela últimas 80 camadas)
-# =====================================================
+
 for layer in base_model.layers[-80:]:
     layer.trainable = True
 
@@ -146,14 +136,12 @@ fine_history = model.fit(
     class_weight=class_weights
 )
 
-# =====================================================
 # Guardar modelo
-# =====================================================
+
 model.save("modelo_ecopontos_final.h5")
 
-# =====================================================
 # Avaliação final
-# =====================================================
+
 val_gen.reset()
 Y_pred = model.predict(val_gen)
 y_pred = np.argmax(Y_pred, axis=1)
