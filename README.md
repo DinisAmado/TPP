@@ -69,14 +69,14 @@ Classes visualmente semelhantes podem originar confusões pontuais, mas o desemp
 
 ---
 
-## 🚀 Como Executar
+## Como Executar
 
-### 1️⃣ Instalar dependências
+### Instalar dependências
 ```bash
 pip install tensorflow scikit-learn matplotlib seaborn
 ```
 
-### 2️⃣ Organizar o dataset
+### Organizar o dataset
 Estrutura esperada:
 ```
 dataset_augmented/
@@ -89,7 +89,7 @@ dataset_augmented/
  └── container_yellow/
 ```
 
-### 3️⃣ Executar o treino
+### Executar o treino
 ```bash
 python main.py
 ```
@@ -101,7 +101,7 @@ modelo_ecopontos_final.h5
 
 ---
 
-## 🧠 Possíveis Melhorias Futuras
+## Possíveis Melhorias Futuras
 - Testar arquiteturas mais recentes (EfficientNet, Vision Transformer);  
 - Aumentar o dataset com recolha adicional de imagens reais;  
 - Aplicar técnicas de *transfer learning* com *fine-tuning* mais granular;  
@@ -109,11 +109,11 @@ modelo_ecopontos_final.h5
 
 ---
 
-## 📜 Licença
+## Licença
 Este projeto foi desenvolvido no âmbito académico da **Universidade da Beira Interior**.  
 Uso livre para fins educativos, com devida atribuição ao autor.
 
 ---
 
-**© 2025 — [teu nome]**  
+**© 2025 — Dinis Amado**  
 Processamento de Dados Audiovisuais · Universidade da Beira Interior
