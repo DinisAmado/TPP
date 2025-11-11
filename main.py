@@ -201,6 +201,12 @@ for epoch in range(num_epochs):
           f"- Train Loss: {epoch_loss:.4f} - Val Loss: {val_loss:.4f} "
           f"- Train Acc: {epoch_acc:.4f} - Val Acc: {val_acc:.4f}")
 
+# GUARDAR O MELHOR MODELO
+
+torch.save(model.state_dict(), "modelo_ecopontos_final.pth")
+print("Modelo guardado em 'modelo_ecopontos_final.pth'")
+
+
 # GRÁFICOS DE LOSS E ACCURACY
 
 plt.figure(figsize=(12,5))
