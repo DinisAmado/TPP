@@ -12,7 +12,6 @@ data_dir = "dataset_waste_container"
 
 dataset = datasets.ImageFolder(data_dir)
 classes = dataset.classes
-print(f"Classes carregadas: {classes}")
 
 model = resnet18(weights=ResNet18_Weights.DEFAULT)
 model.fc = nn.Linear(model.fc.in_features, len(classes))
@@ -43,8 +42,8 @@ def predict_image(image_path):
     return predicted_class
 
 if __name__ == "__main__":
-    img_path = input("Introduza o caminho da imagem: ").strip()
+    img_path = input("Insira o caminho da imagem: ").strip()
     if os.path.exists(img_path):
         predict_image(img_path)
     else:
-        print("Caminho inválido, verifica se a imagem existe no caminho introduzido.")
+        print("Caminho inválido, verifique se a imagem existe no caminho introduzido.")
