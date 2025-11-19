@@ -1,89 +1,161 @@
-# Classificação Automática de Ecopontos — Processamento de Dados Audiovisuais
+# Projeto de Classificação de Imagens de Contentores (Ecopontos)
 
-**Trabalho prático da unidade curricular:** Processamento de Dados Audiovisuais  
-**Universidade da Beira Interior — 2025/26**  
-**Autor:** Dinis Amado  
-**Docente:** João C. Neves
+Projeto em PyTorch para classificação automática de imagens de contentores (ecopontos), incluindo balanceamento do dataset com padding e data augmentation, treino com validação, avaliação completa e geração de Grad-CAM por classe.
 
 ---
+## Funcionalidades Principais
+- **Criação automática de um dataset balanceado** com:
+  - Padding para formato quadrado.
+  - Redimensionamento para 224×224.
+  - *Data augmentation* até atingir um número alvo de imagens por classe.
 
-## Objetivo
+- **Divisão explícita e reprodutível** em `train/`, `val/` e `test/`, com DataLoaders dedicados.
 
-Desenvolver um classificador de imagens de contentores de lixo (ecopontos) para várias categorias, tratando o problema de **dados desbalanceados** através de padding, data augmentation e criação de um dataset balanceado antes do treino. O pipeline neste repositório usa **PyTorch** e uma arquitetura pré-treinada **ResNet18** adaptada ao número de classes do dataset.
+- **Treino de uma ResNet18 pré‑treinada**, substituindo a *fully‑connected* para o número correto de classes.
+  - Early stopping baseado na perda de validação.
+
+- **Avaliação no conjunto de teste**, incluindo:
+  - Accuracy geral.
+  - *Classification report* por classe.
+  - Matriz de confusão guardada em PNG.
+
+- **Visualizações**:
+  - Exemplos de acertos e erros.
+  - Geração automática de **Grad‑CAM** (uma imagem por classe), guardadas em `output_gradcam/`.
 
 ---
-
-## O que este repositório realmente faz (resumo do `main.py`)
-
-- Lê imagens a partir de `dataset_waste_container/` (cada subpasta é uma classe).  
-- Aplica **padding** para tornar as imagens quadradas, dimensiona para 224×224 e grava num diretório balanceado (`dataset_balanceado/`).  
-- Se uma classe tiver menos que `target_images_per_class`, gera novas imagens usando *data augmentation* e as grava no dataset balanceado.  
-- Faz uma **divisão explícita** em `dataset_output/train/`, `dataset_output/val/` e `dataset_output/test/` (copiando ficheiros).  
-- Cria **DataLoaders** PyTorch para treino, validação e teste.  
-- Usa uma rede **ResNet18** pré-treinada (`torchvision.models.resnet18`) com a camada final substituída para o número de classes do dataset.  
-- Treina o modelo por `num_epochs` épocas, registando *loss* e *accuracy* de treino e validação.  
-- Gera gráficos de evolução de *loss* e *accuracy*.  
-- Avalia no conjunto de teste: imprime *accuracy* geral, relatório de classificação e mostra a matriz de confusão.  
-- Mostra 5 exemplos de imagens **corretamente** classificadas e 5 **incorretamente** classificadas (com labels e predições).
-
----
-
-## Estrutura esperada dos dados
-
+## Estrutura de Pastas
+### Entrada esperada
 ```
 dataset_waste_container/
- ├── container_battery/
- ├── container_biodegradable
- ├── container_blue/
- ├── container_default/
- ├── container_green/
- ├── container_oil/
- ├── container_yellow/
+    container_battery/
+    container_biodegradable/
+    container_blue/
+    container_default/
+    container_green/
+    container_oil/
+    container_yellow/
 ```
-Cada subpasta  contém imagens (`.jpg`).
+(Imagens .jpg dentro de cada pasta)
 
-Os diretórios gerados automaticamente pelo script serão:
-```
-dataset_balanceado/        # imagens processadas e geradas (balanceadas)
-dataset_output/
- ├── train/
- ├── val/
- └── test/
-```
-Cada uma com subpastas por classe.
+### Saída gerada
+- `dataset_equilibrado/` — imagens com padding/resize + augmentadas.
+- `dataset_final/`
+  - `train/`
+  - `val/`
+  - `test/`
+- `output_gradcam/` com `gradcam_<classe>.png`.
+- `matriz_de_confusao.png` na raiz do projeto.
 
 ---
-
-## Dependências
-
-As bibliotecas principais usadas pelo script são:
-
-```bash
-pip install torch torchvision pillow scikit-learn matplotlib seaborn
+## Requisitos
+Instalar dependências:
+```
+torch
+torchvision
+pillow
+scikit-learn
+matplotlib
+seaborn
+opencv-python
+```
+Exemplo com pip:
+```
+pip install torch torchvision pillow scikit-learn matplotlib seaborn opencv-python
 ```
 
-## Como executar
+---
+## Parâmetros Principais (`main.py`)
+- `data_dir = 'dataset_waste_container'`
+- `balanced_dir = 'dataset_equilibrado'`
+- `output_dir = 'dataset_final'`
+- `img_size = 224`
+- `target_images_per_class = 1000`
+- `batch_size = 16`
+- `num_epochs = 25`
+- `learning_rate = 0.001`
+- `patience = 3` (early stopping)
+- `val_images = 200`, `test_images = 200` por classe
 
-1. Ajusta os caminhos e parâmetros no topo do ficheiro `main.py` (variáveis `data_dir`, `balanced_dir`, `output_dir`, `target_images_per_class`, etc.).  
-2. Executa:
-
-```bash
+---
+## Como Executar Treino e Avaliação
+1. Organizar o dataset como descrito em `dataset_waste_container/`.
+2. Ajustar parâmetros no topo de `main.py` se necessário.
+3. Executar:
+```
 python main.py
 ```
-
-3. Durante a execução, o script imprimirá progressos do balanceamento e das épocas de treino, e no final mostrará gráficos e métricas no ecrã.
-
----
-
-## Sugestões rápidas (melhorias fáceis)
-
-- **Early stopping**: interromper treino quando `val_loss` não melhorar por N épocas.  
-- **Weight decay**: usar `optimizer = optim.Adam(model.parameters(), lr=learning_rate, weight_decay=1e-4)` para regularização.  
-- **Aumentar diversidade de augmentation**: considerar `RandomErasing` e `RandomAffine`.  
-- **Log e checkpoints**: usar `tensorboard` ou `wandb` para monitorização e guardar checkpoints.
+### Outputs esperados
+- Modelo guardado em `modelo_ecopontos_final.pth`.
+- Gráficos de *loss* e *accuracy* via matplotlib.
+- Métricas no terminal e `matriz_de_confusao.png`.
+- Imagens Grad‑CAM no diretório `output_gradcam/`.
 
 ---
+## Previsão numa Imagem (Inferência)
+**Script:** `predict.py`
 
-**© 2025 — Dinis Amado**
-Processamento de Dados Audiovisuais · Universidade da Beira Interior
+- Carrega `modelo_ecopontos_final.pth`.
+- Deteta as classes lendo as pastas do dataset original.
+- Pede ao utilizador o caminho de uma imagem e devolve a classe prevista.
+
+Executar:
+```
+python predict.py
+```
+Depois introduzir o caminho da imagem quando solicitado.
+
+**Nota:**  
+O script reconstrói a camada final da ResNet18 com base em `len(classes)` lido das pastas originais.  
+Por isso, **não alterar os nomes das pastas de classes** após o treino.
+
+---
+## Detalhes de Implementação
+### Processamento e Data Augmentation
+- Padding para quadrado (bordas pretas), seguido de resize para 224×224.
+- Augmentation:
+  - Flip horizontal e vertical.
+  - Rotações até 40º.
+  - *Color jitter*.
+  - `RandomResizedCrop`.
+- Expansão até atingir `target_images_per_class` por classe.
+
+### Split do Dataset
+- Feito por cópia de ficheiros:
+  - `train/`
+  - `val/`
+  - `test/`
+- Quantidades definidas pelos parâmetros.
+
+### Treino
+- Otimizador **Adam**.
+- Perda **CrossEntropyLoss**.
+- Early stopping baseado na perda de validação.
+- Melhor estado do modelo guardado em `.pth`.
+
+### Avaliação
+- Accuracy geral.
+- `classification_report` (scikit‑learn).
+- Matriz de confusão com seaborn.
+
+### Visualização
+- 5 acertos e 5 erros aleatórios com rótulos reais e previstos.
+
+### Grad‑CAM
+- Hooks na `layer4`.
+- Gradientes médios usados como pesos.
+- ReLU + interpolação bilinear para mapear ao tamanho da imagem.
+- Sobreposição com colormap **JET**.
+
+---
+## Ficheiros no Repositório
+- `main.py` — pipeline completo.
+- `predict.py` — inferência.
+- `count.py` — utilitário opcional.
+- `matriz_de_confusao.png` — exemplo gerado.
+- `modelo_ecopontos_final.pth` — modelo treinado.
+
+---
+## Créditos
+**Autor:** Dinis Amado — UBI, Processamento de Dados Audiovisuais 2025/26.
 
